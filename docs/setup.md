@@ -8,22 +8,22 @@ This guide walks through setting up the CS406 MISP pipeline from scratch on any 
 - Python 3.9+
 - Git
 
-## Step 1 — Clone the Repository
+## Step 1: Clone the Repository
 
 ```bash
 git clone https://github.com/jadencao/cs406-misp-pipeline.git
 cd cs406-misp-pipeline
 ```
 
-## Step 2 — Configure Environment
+## Step 2: Configure Environment
 
 ```bash
 cp .env.example .env
 ```
 
-Open `.env` and fill in your values. The only required field to start is `MISP_URL` — leave `MISP_KEY` blank until after MISP is running and you generate an API key.
+Open `.env` and fill in your values. The only required field to start is `MISP_URL`. Leave `MISP_KEY` blank until after MISP is running and you generate an API key.
 
-## Step 3 — Start MISP
+## Step 3: Start MISP
 
 ```bash
 docker compose up -d
@@ -42,7 +42,7 @@ docker compose logs -f misp-core
 
 Wait until you see `MISP is ready`.
 
-## Step 4 — Log Into MISP
+## Step 4: Log Into MISP
 
 Open your browser and go to:
 ```
@@ -57,20 +57,20 @@ Password: admin
 
 **Change the password immediately** via Administration → Users → Edit.
 
-## Step 5 — Get Your API Key
+## Step 5: Get Your API Key
 
 1. In MISP: go to **Administration → Auth Keys**
 2. Click **Add authentication key**
 3. Copy the key
 4. Paste it into your `.env` file as `MISP_KEY`
 
-## Step 6 — Install Python Dependencies
+## Step 6: Install Python Dependencies
 
 ```bash
 pip install pymisp python-dotenv
 ```
 
-## Step 7 — Run the Scripts
+## Step 7: Run the Scripts
 
 ```bash
 # Ingest enabled feeds
@@ -89,7 +89,7 @@ python scripts/export_indicators.py
 docker compose down
 ```
 
-Your data is preserved in Docker volumes — it will be there when you start again.
+Your data is preserved in Docker volumes, so it will be there when you start again.
 
 ## Troubleshooting
 

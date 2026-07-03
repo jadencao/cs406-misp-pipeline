@@ -1,5 +1,5 @@
 """
-ingest_feed.py — Automated MISP Feed Ingestion
+ingest_feed.py: Automated MISP Feed Ingestion
 Connects to the MISP instance and pulls enabled threat feeds.
 Usage: python scripts/ingest_feed.py
 """

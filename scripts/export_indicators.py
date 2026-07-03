@@ -1,12 +1,11 @@
 """
-export_indicators.py — Export IOCs from MISP to CSV and STIX 2.1
+export_indicators.py: Export IOCs from MISP to CSV
 Pulls indicators from MISP and exports them for use in defensive tools.
 Usage: python scripts/export_indicators.py
 """
 
 import sys
 import csv
-import json
 import logging
 from datetime import datetime
 from pymisp import PyMISP

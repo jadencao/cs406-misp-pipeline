@@ -25,7 +25,7 @@ git checkout -b feature/your-feature-name
 ### 3. Make Your Changes
 
 - Follow the existing code style
-- Keep scripts focused — one script, one job
+- Keep scripts focused: one script, one job
 - Never commit `.env` or real API keys
 - Test locally with Docker before opening a PR
 
@@ -59,7 +59,7 @@ Then open a Pull Request on GitHub against the `main` branch. Describe:
 ## Code Standards
 
 - Python 3.9+ compatible
-- Use `logging` module — not `print()` — for output
+- Use the `logging` module instead of `print()` for output
 - Load all secrets from `.env` via `configs/misp_config.py`
 - Add a docstring to every script and function
 

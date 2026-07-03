@@ -1,6 +1,6 @@
 """
 PyMISP connection configuration.
-Reads credentials from environment variables — never hardcode keys here.
+Reads credentials from environment variables. Never hardcode keys here.
 """
 
 import os

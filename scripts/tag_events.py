@@ -1,12 +1,12 @@
 """
-tag_events.py — Apply TLP + MITRE ATT&CK Taxonomy Tags
+tag_events.py: Apply TLP + MITRE ATT&CK Taxonomy Tags
 Tags recent MISP events with standard TLP and MITRE ATT&CK labels.
 Usage: python scripts/tag_events.py
 """
 
 import sys
 import logging
-from pymisp import PyMISP, MISPEvent
+from pymisp import PyMISP
 
 sys.path.insert(0, ".")
 from configs.misp_config import MISP_URL, MISP_KEY, MISP_VERIFYCERT
