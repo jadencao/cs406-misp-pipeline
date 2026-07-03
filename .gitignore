@@ -1,0 +1,28 @@
+# Ignore real environment files — never commit secrets
+.env
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+env/
+venv/
+
+# macOS
+.DS_Store
+.AppleDouble
+
+# Docker volumes
+volumes/
+
+# MISP instance data
+misp-instance/
+logs/
+ssl/
+gnupg/
+
+# Editor
+.vscode/
+.idea/
+*.swp

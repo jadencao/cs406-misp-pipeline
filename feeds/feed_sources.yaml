@@ -1,0 +1,51 @@
+# Feed Sources
+# Curated list of OSINT threat intelligence feeds for MISP ingestion
+# Format: name, url, provider, type, tags
+
+feeds:
+  - name: URLhaus
+    provider: abuse.ch
+    url: https://urlhaus-api.abuse.ch/v1/
+    format: misp
+    tags:
+      - malware
+      - url
+      - tlp:white
+    notes: >
+      URLhaus shares malware distribution sites.
+      High volume, high signal for network-level blocking.
+
+  - name: CIRCL OSINT Feed
+    provider: CIRCL
+    url: https://www.circl.lu/doc/misp/feed-osint/
+    format: misp
+    tags:
+      - osint
+      - tlp:white
+    notes: >
+      Official CIRCL curated OSINT feed. Recommended starting point
+      for any MISP instance.
+
+  - name: MalwareBazaar
+    provider: abuse.ch
+    url: https://mb-api.abuse.ch/api/v1/
+    format: misp
+    tags:
+      - malware
+      - hash
+      - tlp:white
+    notes: >
+      File hash indicators for known malware samples.
+      Useful for endpoint detection rules.
+
+  - name: Feodo Tracker
+    provider: abuse.ch
+    url: https://feodotracker.abuse.ch/
+    format: misp
+    tags:
+      - botnet
+      - ip
+      - tlp:white
+    notes: >
+      Tracks botnet C2 infrastructure (Emotet, QakBot, etc.)
+      IP-based blocklist, low false positive rate.
