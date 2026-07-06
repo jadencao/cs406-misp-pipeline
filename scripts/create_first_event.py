@@ -52,7 +52,7 @@ def build_event() -> MISPEvent:
     event.info = "Phishing Campaign Targeting OSU Students - Fake Microsoft Login"
     event.threat_level_id = 2      # 1=High 2=Medium 3=Low 4=Undefined
     event.analysis = 0             # 0=Initial 1=Ongoing 2=Complete
-    event.distribution = 0        # 0=This community only
+    event.distribution = 1        # 1=This community only (0 would be your org only)
 
     # Attributes (the actual threat indicators)
     indicators = [
