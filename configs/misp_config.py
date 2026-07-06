@@ -8,7 +8,7 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-MISP_URL = os.getenv("MISP_URL", "http://localhost:8080")
+MISP_URL = os.getenv("MISP_URL", "https://localhost")
 MISP_KEY = os.getenv("MISP_KEY", "")
 MISP_VERIFYCERT = os.getenv("MISP_VERIFYCERT", "False").lower() == "true"
 

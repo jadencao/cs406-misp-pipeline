@@ -1,4 +1,4 @@
-# Ignore real environment files — never commit secrets
+# Ignore real environment files - never commit secrets
 .env
 
 # Python
