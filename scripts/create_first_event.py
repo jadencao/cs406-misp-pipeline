@@ -19,6 +19,7 @@ Usage:
 
 import sys
 import logging
+import requests
 from datetime import date
 from pymisp import PyMISP, MISPEvent
 
@@ -38,9 +39,11 @@ def connect_misp() -> PyMISP:
         misp = PyMISP(MISP_URL, MISP_KEY, MISP_VERIFYCERT)
         log.info(f"Connected to MISP at {MISP_URL}")
         return misp
+    except requests.exceptions.ConnectionError:
+        log.error(f"Cannot connect to {MISP_URL}. Is Docker running?")
+        sys.exit(1)
     except Exception as e:
         log.error(f"Could not connect to MISP: {e}")
-        log.error("Make sure MISP is running: docker compose up -d")
         sys.exit(1)
 
 
