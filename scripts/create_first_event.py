@@ -20,7 +20,7 @@ Usage:
 import sys
 import logging
 import requests
-from datetime import date
+import pymisp
 from pymisp import PyMISP, MISPEvent
 
 sys.path.insert(0, ".")
@@ -41,6 +41,9 @@ def connect_misp() -> PyMISP:
         return misp
     except requests.exceptions.ConnectionError:
         log.error(f"Cannot connect to {MISP_URL}. Is Docker running?")
+        sys.exit(1)
+    except pymisp.exceptions.PyMISPError as e:
+        log.error(f"PyMISP Error (check API Key/URL): {e}")
         sys.exit(1)
     except Exception as e:
         log.error(f"Could not connect to MISP: {e}")

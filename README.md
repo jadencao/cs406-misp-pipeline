@@ -32,7 +32,7 @@ cp .env.example .env
 docker compose up -d
 
 # 4. Open MISP in your browser
-open https://localhost
+open http://localhost:8080
 ```
 
 Default login:
