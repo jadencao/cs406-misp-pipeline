@@ -9,10 +9,10 @@ A collaborative Cyber Threat Intelligence (CTI) engineering project built on the
 This project engineers a structured intelligence pipeline using the MISP (Malware Information Sharing Platform) ecosystem. The goal is to demonstrate operational CTI workflows, from feed ingestion and taxonomy normalization to automated indicator export, in a reproducible and version-controlled environment.
 
 **Core objectives:**
-- Deploy a containerized MISP instance anyone can run locally in minutes
-- Implement standard taxonomies (MITRE ATT&CK, TLP) to normalize threat data
-- Build automated PyMISP pipelines for feed ingestion and defensive export
-- Maintain a professional-grade technical playbook for ORTSOC integration
+- Get a containerized MISP instance anyone can run locally in minutes
+- Use standard taxonomies (MITRE ATT&CK, TLP) to organize threat data
+- Write PyMISP scripts for feed ingestion and indicator export
+- Put together a playbook for a possible ORTSOC integration
 
 ---
 
@@ -61,8 +61,8 @@ cs406-misp-pipeline/
 │   └── feed_sources.yaml     # Curated OSINT feed list
 └── docs/
     ├── setup.md              # Detailed environment setup guide
-    ├── roadmap.md            # Project timeline and milestones
-    └── contributing.md       # How to contribute to this project
+    ├── event-fields.md       # Notes on what MISP event fields mean
+    └── roadmap.md            # Project timeline and milestones
 ```
 
 ---
@@ -82,9 +82,7 @@ See [docs/roadmap.md](docs/roadmap.md) for the full milestone breakdown.
 
 ## Contributing
 
-Pull requests are welcome. For major changes, open an issue first to discuss what you would like to change.
-
-See [docs/contributing.md](docs/contributing.md) for full contribution guidelines.
+This is a two person class project, but if you find something broken feel free to open an issue.
 
 **Contributors:**
 - Jaden Cao, Oregon State University

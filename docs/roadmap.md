@@ -1,59 +1,40 @@
 # Project Roadmap
 
-Timeline and milestone breakdown for the CS406 MISP CTI Engineering Pipeline.
+Rough plan for our CS406 MISP project. This changes as we figure things out.
 
----
+## Phase 1: Foundations (Weeks 1-2): DONE
 
-## Phase 1: Foundations (Weeks 1-2): COMPLETE
+- [x] Read through the MISP training materials and docs
+- [x] Get MISP running locally with Docker
+- [x] Set up this repo with main and dev branches
+- [x] Figure out project scope and the ORTSOC pilot idea
 
-- [x] Audit MISP training materials and official documentation
-- [x] Deploy containerized MISP instance via Docker
-- [x] Establish version-controlled project repository
-- [x] Define project scope and ORTSOC pilot direction
+## Phase 2: Learning MISP (Weeks 3-4): IN PROGRESS
 
-## Phase 2: CTI Engineering (Weeks 3-4): IN PROGRESS
-
-- [ ] Create and categorize first MISP events
-- [ ] Apply TLP taxonomy tags to all events
-- [ ] Map events to MITRE ATT&CK galaxy clusters
-- [ ] Enable and validate OSINT feeds (URLhaus, CIRCL, MalwareBazaar, Feodo Tracker)
-- [ ] Document taxonomy conventions in the playbook
+- [x] Write up notes on what the event fields mean (docs/event-fields.md)
+- [ ] Create and categorize our first MISP events
+- [ ] Add users and understand the different roles
+- [ ] Apply TLP tags and MITRE ATT&CK mappings
+- [ ] Enable a couple OSINT feeds (CIRCL, URLhaus, etc)
 
 ## Phase 3: Automation (Weeks 5-6): PLANNED
 
-- [ ] Deploy shared cloud MISP instance for team collaboration
-- [ ] Build automated feed ingestion pipeline (`scripts/ingest_feed.py`)
-- [ ] Build automated tagging pipeline (`scripts/tag_events.py`)
-- [ ] Build IOC export pipeline (`scripts/export_indicators.py`)
-- [ ] Add scheduled execution (cron) for the full pipeline
+- [ ] Get the feed ingestion script working (scripts/ingest_feed.py)
+- [ ] Get the tagging script working (scripts/tag_events.py)
+- [ ] Get the IOC export script working (scripts/export_indicators.py)
 
-## Phase 4: Synthesis (Weeks 7-8): PLANNED
+## Phase 4: Wrap Up (Weeks 7-8): PLANNED
 
-- [ ] End-to-end pipeline demonstration: feed to normalized event to export
-- [ ] ORTSOC integration proposal and technical handoff
-- [ ] Final CTI playbook documentation
-- [ ] Project presentation and retrospective
+- [ ] Demo the whole thing end to end
+- [ ] ORTSOC integration proposal
+- [ ] Final writeup and presentation
 
----
+## How we collaborate
 
-## Branch Strategy
+We originally planned to run a shared MISP server in the cloud, but the free
+tiers didn't work out. Instead we each run our own local MISP with Docker and
+use this repo as the shared source of truth. Scripts, configs, and docs get
+pushed here so either of us can pull and run the same setup.
 
-| Branch | Purpose |
-|--------|---------|
-| `main` | Stable, working code only. Protected. |
-| `dev` | Integration branch. Features merge here first. |
-| `feature/*` | One branch per feature (e.g. `feature/feed-ingestion`) |
-| `fix/*` | Bug fixes (e.g. `fix/redis-timeout`) |
-
-**Workflow:** create a `feature/*` branch from `dev`, open a pull request into `dev`, and merge `dev` into `main` at the end of each phase.
-
----
-
-## Milestone Schedule
-
-| Milestone | Target | Deliverable |
-|-----------|--------|-------------|
-| M1: Local environment reproducible | End of Week 2 | Any contributor can clone and run MISP locally |
-| M2: Structured events with taxonomy | End of Week 4 | Tagged, categorized events with feed data |
-| M3: Automation pipeline operational | End of Week 6 | Scripts run end-to-end against live instance |
-| M4: Final playbook delivered | End of Week 8 | Complete documentation and ORTSOC handoff |
+Work happens on `dev` (or a feature branch), then gets merged into `main`
+once it's tested.
