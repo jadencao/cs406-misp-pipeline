@@ -46,16 +46,20 @@ Wait until you see `MISP is ready`.
 
 Open your browser and go to:
 ```
-http://localhost:8080
+https://localhost:8443
 ```
 
-Login:
-```
-Email:    admin@admin.test
-Password: admin
-```
+The certificate is self signed, so accept the browser warning on the first
+visit.
 
-**Change the password immediately** via Administration → Users → Edit.
+Do not use `http://localhost:8080`. That port is bound to the loopback
+interface for diagnostics only, and login over it can never succeed: MISP
+sets its session cookie with the Secure flag, browsers refuse to store that
+cookie over plain HTTP, and the login form then fails CSRF validation.
+
+Login with the `ADMIN_EMAIL` and `ADMIN_PASSWORD` you set in `.env` before
+the first start. If you skipped that step, `docker compose up` will have
+stopped and told you which variable is missing. There is no default account.
 
 ## Step 5: Get Your API Key
 

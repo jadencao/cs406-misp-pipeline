@@ -26,3 +26,9 @@ gnupg/
 .vscode/
 .idea/
 *.swp
+
+# Hermes local session data
+.hermes/
+
+# Generated IOC exports, never tracked
+exports/

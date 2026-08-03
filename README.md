@@ -28,19 +28,26 @@ cd cs406-misp-pipeline
 # 2. Copy the environment template
 cp .env.example .env
 
-# 3. Start the full MISP stack
+# 3. Set ADMIN_EMAIL and ADMIN_PASSWORD in .env
+#    Both are required. There are no defaults.
+
+# 4. Start the full MISP stack
 docker compose up -d
 
-# 4. Open MISP in your browser
-open http://localhost:8080
+# 5. Open MISP in your browser
+open https://localhost:8443
 ```
 
-Default login:
-```
-Email:    admin@admin.test
-Password: admin
-```
-> Change the admin password immediately after first login.
+**About the admin account:** `ADMIN_EMAIL` and `ADMIN_PASSWORD` are read on
+first boot only. If either is missing, `docker compose up` stops and names
+the variable it needs. This is deliberate: nothing here ships with a known
+default account.
+
+**About the URL:** the certificate is self signed, so your browser shows a
+warning on the first visit. Accept it to continue. Use HTTPS on port 8443.
+Port 8080 is bound to localhost for diagnostics only, because MISP sets its
+session cookie with the Secure flag and browsers drop that cookie over
+plain HTTP, which makes login over 8080 impossible.
 
 ---
 

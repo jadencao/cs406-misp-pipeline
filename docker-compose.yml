@@ -4,8 +4,9 @@
 #
 # Usage:
 #   cp .env.example .env
+#   set ADMIN_EMAIL and ADMIN_PASSWORD in .env (both required)
 #   docker compose up -d
-#   open http://localhost:8080
+#   open https://localhost:8443
 
 services:
   redis:
@@ -55,12 +56,17 @@ services:
       db:
         condition: service_healthy
     ports:
-      - "8080:80"
+      # 8080 is bound to the loopback interface on purpose. MISP sets its
+      # session cookie with the Secure flag, so login over plain HTTP can
+      # never work. Port 8080 is kept for local diagnostics only.
+      - "127.0.0.1:8080:80"
       - "8443:443"
     environment:
-      BASE_URL: "${BASE_URL:-http://localhost:8080}"
-      ADMIN_EMAIL: "${ADMIN_EMAIL:-admin@admin.test}"
-      ADMIN_PASSWORD: "${ADMIN_PASSWORD:-admin}"
+      BASE_URL: "${BASE_URL:-https://localhost:8443}"
+      # No defaults on purpose. The stack refuses to start until these are
+      # set in .env, so no deployment ships with known credentials.
+      ADMIN_EMAIL: "${ADMIN_EMAIL:?set ADMIN_EMAIL in .env before first start}"
+      ADMIN_PASSWORD: "${ADMIN_PASSWORD:?set ADMIN_PASSWORD in .env before first start}"
       MYSQL_HOST: db
       MYSQL_DATABASE: "${MYSQL_DATABASE:-misp}"
       MYSQL_USER: "${MYSQL_USER:-misp}"
