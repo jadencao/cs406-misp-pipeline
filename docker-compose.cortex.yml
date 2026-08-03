@@ -1,0 +1,78 @@
+# CS406 MISP Pipeline: Cortex enrichment overlay
+#
+# This is an OVERLAY compose file. It does not define the MISP stack and it
+# cannot be started on its own. It adds Cortex and its Elasticsearch backend
+# to the services already defined in docker-compose.yml, so both stacks share
+# one Docker network and can reach each other by service name.
+#
+# Usage:
+#   docker compose -f docker-compose.yml -f docker-compose.cortex.yml up -d
+#
+# Stop only the Cortex layer:
+#   docker compose -f docker-compose.yml -f docker-compose.cortex.yml stop cortex elasticsearch
+#
+# Host prerequisite, required before the first start:
+#   Elasticsearch will not boot until vm.max_map_count is raised. Ubuntu
+#   ships 65530 and Elasticsearch requires 262144. See cortex-config/README.md.
+#
+# Cortex has no Redis dependency. Its job and analyzer storage is
+# Elasticsearch. The MISP Redis service is not used here.
+
+services:
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:7.17.9
+    restart: unless-stopped
+    environment:
+      # Single node, so no cluster bootstrap or quorum is attempted.
+      discovery.type: single-node
+      # Cortex 3.x does not authenticate to Elasticsearch. Leaving security
+      # on would block every job. This is acceptable only because
+      # Elasticsearch is never published to a host port: it is reachable
+      # from inside the Docker network only.
+      xpack.security.enabled: "false"
+      # Heap is capped on purpose. Left unset, Elasticsearch sizes itself
+      # from total host memory and can starve MISP and MariaDB.
+      ES_JAVA_OPTS: "-Xms1g -Xmx1g"
+    healthcheck:
+      test: curl -fs http://localhost:9200/_cluster/health || exit 1
+      interval: 15s
+      retries: 20
+      start_period: 90s
+    volumes:
+      - cortex_es_data:/usr/share/elasticsearch/data
+    # No ports block. Elasticsearch stays on the internal network.
+
+  cortex:
+    image: thehiveproject/cortex:4.0.0-1
+    restart: unless-stopped
+    depends_on:
+      elasticsearch:
+        condition: service_healthy
+    ports:
+      # Bound to the loopback interface on purpose. Cortex stores analyzer
+      # API keys and ships with no account until you create one on first
+      # visit. It must not be published to the internet. Reach it with an
+      # SSH tunnel:
+      #   ssh -L 9001:127.0.0.1:9001 <user>@<host>
+      # then open http://localhost:9001 in your own browser.
+      - "127.0.0.1:9001:9001"
+    environment:
+      # Play requires a signing secret. It is read from the environment so
+      # that no secret is ever written into this repository.
+      CORTEX_SECRET: "${CORTEX_SECRET:?set CORTEX_SECRET in .env before first start}"
+    volumes:
+      - ./cortex-config/application.conf:/etc/cortex/application.conf:ro
+      # Cortex runs each analyzer as a short lived container, so it needs
+      # the host Docker socket. Read the security note in
+      # cortex-config/README.md before deploying this on a public host.
+      - /var/run/docker.sock:/var/run/docker.sock
+      - cortex_job_data:/tmp/cortex-jobs
+    healthcheck:
+      test: curl -fs http://localhost:9001/api/status || exit 1
+      interval: 30s
+      retries: 10
+      start_period: 120s
+
+volumes:
+  cortex_es_data:
+  cortex_job_data:
