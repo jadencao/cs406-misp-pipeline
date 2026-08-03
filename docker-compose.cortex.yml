@@ -66,7 +66,10 @@ services:
       # the host Docker socket. Read the security note in
       # cortex-config/README.md before deploying this on a public host.
       - /var/run/docker.sock:/var/run/docker.sock
-      - cortex_job_data:/tmp/cortex-jobs
+      # Must be a bind mount at an identical path on host and container.
+      # Cortex passes this path to the HOST docker daemon when it launches
+      # each analyzer, so the host has to be able to resolve it too.
+      - /tmp/cortex-jobs:/tmp/cortex-jobs
     healthcheck:
       test: curl -fs http://localhost:9001/api/status || exit 1
       interval: 30s
@@ -75,4 +78,3 @@ services:
 
 volumes:
   cortex_es_data:
-  cortex_job_data:

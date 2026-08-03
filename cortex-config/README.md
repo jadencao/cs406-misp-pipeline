@@ -162,5 +162,7 @@ docker compose -f docker-compose.yml -f docker-compose.cortex.yml \
   rm -f cortex elasticsearch
 ```
 
-The MISP stack is unaffected. Removing the named volumes `cortex_es_data`
-and `cortex_job_data` also discards Cortex job history.
+The MISP stack is unaffected. Removing the named volume `cortex_es_data`
+also discards Cortex job history. The analyzer working directory is a host
+bind mount at `/tmp/cortex-jobs`, so clear that path separately if you want
+it gone as well.
