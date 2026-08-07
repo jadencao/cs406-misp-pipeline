@@ -10,7 +10,7 @@ already up via `docker compose up -d` (see repo root README).
 3. `pip install -r requirements.txt`
 
 Note: First-time Docker boot takes ~5 minutes as MISP initializes the database.
-Access MISP at http://localhost:8080 once the healthcheck passes.
+Access MISP at https://localhost:8443 once the healthcheck passes.
 
 ## Scripts
 | Script | What it does | Safe to re-run? |
