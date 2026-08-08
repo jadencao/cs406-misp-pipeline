@@ -1,9 +1,8 @@
-# CS406 MISP CTI Engineering Pipeline
+# MISP & Cortex Threat Intelligence Automation
 
-A Cyber Threat Intelligence project built on [MISP](https://www.misp-project.org/).
+A Cyber Threat Intelligence project built on [MISP](https://www.misp-project.org/) and [Cortex](https://thehive-project.org/).
 This repo holds a containerized MISP environment and a set of PyMISP scripts for
-feed ingestion, taxonomy tagging, and indicator export, so either of us can clone
-it and end up with the same setup running.
+feed ingestion, taxonomy tagging, Cortex automated enrichment, and indicator export.
 
 ---
 
@@ -13,7 +12,7 @@ MISP (Malware Information Sharing Platform) is where the intelligence lives. Thi
 project wires it into a workflow we can repeat: pull indicators from OSINT feeds,
 tag them with standard taxonomies, optionally enrich them through Cortex, and
 export what comes out. Everything runs in Docker and everything is tracked in git,
-so the environment is the same on both our machines.
+so the environment is reproducible on any system.
 
 **Core objectives:**
 - Get a containerized MISP instance anyone can run locally in minutes
@@ -30,8 +29,8 @@ so the environment is the same on both our machines.
 
 ```bash
 # 1. Clone the repo
-git clone https://github.com/jadencao/cs406-misp-pipeline.git
-cd cs406-misp-pipeline
+git clone https://github.com/jadencao/Misp-Cortex-Threat-Intel.git
+cd Misp-Cortex-Threat-Intel
 
 # 2. Copy the environment template
 cp .env.example .env
@@ -112,7 +111,7 @@ section. The values are listed in [cortex-config/README.md](cortex-config/README
 ## Repository Structure
 
 ```
-cs406-misp-pipeline/
+Misp-Cortex-Threat-Intel/
 ├── docker-compose.yml           # MISP stack: core, MariaDB, Valkey, modules
 ├── docker-compose.cortex.yml    # Optional Cortex and Elasticsearch overlay
 ├── requirements.txt             # Python dependencies

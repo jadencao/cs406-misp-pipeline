@@ -11,8 +11,8 @@ This guide walks through setting up the CS406 MISP pipeline from scratch on any 
 ## Step 1: Clone the Repository
 
 ```bash
-git clone https://github.com/jadencao/cs406-misp-pipeline.git
-cd cs406-misp-pipeline
+git clone https://github.com/jadencao/Misp-Cortex-Threat-Intel.git
+cd Misp-Cortex-Threat-Intel
 ```
 
 ## Step 2: Configure Environment

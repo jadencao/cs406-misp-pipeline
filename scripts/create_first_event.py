@@ -11,7 +11,7 @@ SAFE TO RUN: Creates only, does not delete or modify anything.
 To delete the event afterward: log into MISP web UI -> Events -> Delete.
 
 Usage:
-    cd ~/Documents/GitHub/cs406-misp-pipeline
+    cd ~/Documents/GitHub/Misp-Cortex-Threat-Intel
     cp .env.example .env        # fill in MISP_URL and MISP_KEY
     pip install pymisp python-dotenv
     python scripts/create_first_event.py
