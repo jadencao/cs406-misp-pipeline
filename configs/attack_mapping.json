@@ -1,0 +1,14 @@
+{
+  "_comment": "Explicit analyst-declared taxonomy mapping. Events are keyed by UUID so the mapping survives a rebuild of the instance, where numeric event IDs would not. Nothing here is inferred from event text: if an event is not listed, tag_events.py leaves it alone.",
+  "default_tlp": "tlp:green",
+  "events": [
+    {
+      "uuid": "1475623d-aadb-4724-842b-a3458260e495",
+      "note": "Event 422 on the droplet: Phishing Campaign Targeting OSU Students, Fake Microsoft Login",
+      "tlp": "tlp:green",
+      "attack": [
+        "misp-galaxy:mitre-attack-pattern=\"Phishing - T1566\""
+      ]
+    }
+  ]
+}
