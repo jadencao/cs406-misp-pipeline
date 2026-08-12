@@ -1,0 +1,27 @@
+{
+  "_comment": "Declared expected state for verify_pipeline.py. The harness compares the live instance against these numbers instead of trusting a script's exit code. If a value here is wrong, the harness is wrong, so update it deliberately and note why in the changelog below.",
+
+  "feeds": {
+    "_comment": "min_cached_indicators is a floor, not a target. It exists so a partially written cache fails loudly. A cacheFeed run that aborts part way leaves a partial Redis set behind, and a partial cache is indistinguishable from a healthy one unless a floor is declared somewhere.",
+    "redis_db": 13,
+    "expected": [
+      {
+        "feed_id": 1,
+        "name": "CIRCL OSINT Feed",
+        "min_cached_indicators": 400000,
+        "observed_healthy": 515181,
+        "observed_on": "2026-08-10"
+      }
+    ]
+  },
+
+  "export": {
+    "_comment": "The export is deliberately tiny. Two indicators is the correct answer for one published event with two actionable attributes. An export in the hundreds of thousands means the org or to_ids filter has been dropped and the feed is being redistributed as if it were our own work.",
+    "min_indicators": 1,
+    "max_indicators": 5000
+  },
+
+  "changelog": [
+    "2026-08-12: created. Feed floor set to 400000 against an observed healthy cache of 515181 on 2026-08-10."
+  ]
+}
