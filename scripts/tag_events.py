@@ -1,15 +1,37 @@
 """
-tag_events.py: Apply TLP + MITRE ATT&CK Taxonomy Tags
-Tags recent MISP events with standard TLP and MITRE ATT&CK labels.
-Usage: python scripts/tag_events.py
+tag_events.py: Apply TLP and MITRE ATT&CK Taxonomy Tags
+
+Tags are read from configs/attack_mapping.json, which the analyst maintains by
+hand. Nothing is inferred from event titles or attribute values.
+
+Two guard rails, both added after the first version misbehaved:
+
+  1. Own org only. The previous version pulled the first 20 events MISP
+     returned, which were the OLDEST events on the instance and belonged to
+     CIRCL and other feed orgs, not to us. It would have written tags onto
+     another organisation's data.
+
+  2. Tags must already exist in MISP. Naming a tag that MISP does not know
+     creates a new free text tag rather than failing. The previous version
+     asked for "misp-galaxy:mitre-attack-pattern", which is a galaxy namespace
+     and not a real cluster tag, so it would have created a junk tag. A valid
+     cluster tag looks like:
+       misp-galaxy:mitre-attack-pattern="Phishing - T1566"
+
+Usage: python scripts/tag_events.py [--dry-run]
 """
 
 import sys
+import json
 import logging
+import urllib3
 from pymisp import PyMISP
 
 sys.path.insert(0, ".")
 from configs.misp_config import MISP_URL, MISP_KEY, MISP_VERIFYCERT
+
+if not MISP_VERIFYCERT:
+    urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
 logging.basicConfig(
     level=logging.INFO,
@@ -17,11 +39,7 @@ logging.basicConfig(
 )
 log = logging.getLogger(__name__)
 
-# Default tags to apply to untagged events
-DEFAULT_TAGS = [
-    "tlp:green",
-    "misp-galaxy:mitre-attack-pattern",
-]
+MAPPING_PATH = "configs/attack_mapping.json"
 
 
 def connect_misp():
@@ -30,25 +48,114 @@ def connect_misp():
     return misp
 
 
-def tag_recent_events(misp: PyMISP, limit: int = 20):
-    """Apply default tags to the most recent untagged events."""
-    log.info(f"Fetching {limit} most recent events...")
-    events = misp.search(limit=limit, pythonify=True)
+def own_org(misp: PyMISP):
+    """Return the (org_id, org_name) the API key belongs to."""
+    me = misp.get_user("me")
+    org_id = str(me.get("User", {}).get("org_id"))
+    org_name = me.get("Organisation", {}).get("name")
+    log.info(f"Scoping to own organisation: {org_name} (id {org_id})")
+    return org_id, org_name
 
-    tagged_count = 0
-    for event in events:
-        existing_tags = [t.name for t in event.tags] if event.tags else []
-        needs_tagging = not any(t.startswith("tlp:") for t in existing_tags)
 
-        if needs_tagging:
-            for tag in DEFAULT_TAGS:
-                misp.tag(event, tag)
-                log.info(f"  Tagged event {event.id} with '{tag}'")
-            tagged_count += 1
+def load_mapping():
+    with open(MAPPING_PATH) as f:
+        mapping = json.load(f)
+    entries = mapping.get("events", [])
+    log.info(f"Loaded {len(entries)} mapped event(s) from {MAPPING_PATH}")
+    return mapping, entries
 
-    log.info(f"Tagging complete. {tagged_count} event(s) updated.")
+
+def known_tags(misp: PyMISP):
+    """Every tag name MISP already knows, so we never invent one."""
+    tags = misp.tags()
+    names = set()
+    for t in tags:
+        record = t.get("Tag", t) if isinstance(t, dict) else {}
+        if record.get("name"):
+            names.add(record["name"])
+    log.info(f"MISP knows {len(names)} tag(s)")
+    return names
+
+
+def tag_mapped_events(misp: PyMISP, dry_run: bool = False):
+    org_id, org_name = own_org(misp)
+    mapping, entries = load_mapping()
+    default_tlp = mapping.get("default_tlp")
+    available = known_tags(misp)
+
+    applied = 0
+    skipped = 0
+    problems = []
+
+    for entry in entries:
+        uuid = entry.get("uuid")
+        results = misp.search(controller="events", uuid=uuid, pythonify=True)
+
+        if not results:
+            problems.append(f"{uuid}: not found on this instance")
+            log.warning(f"Event {uuid} not found. Skipping.")
+            continue
+
+        event = results[0]
+
+        if str(event.orgc_id) != org_id:
+            problems.append(f"event {event.id}: owned by another org, refused")
+            log.warning(
+                f"Event {event.id} belongs to org id {event.orgc_id}, not {org_name}. "
+                "Refusing to tag another organisation's data."
+            )
+            continue
+
+        wanted = list(entry.get("attack", []))
+        tlp = entry.get("tlp", default_tlp)
+        if tlp:
+            wanted.insert(0, tlp)
+
+        existing = [t.name for t in event.tags] if event.tags else []
+        log.info(f"Event {event.id} ({event.info[:52]})")
+        log.info(f"  existing tags: {existing or 'none'}")
+
+        for tag in wanted:
+            if tag not in available:
+                problems.append(f"event {event.id}: unknown tag {tag}")
+                log.error(
+                    f"  REFUSED '{tag}': MISP does not know this tag. "
+                    "Applying it would create a junk free text tag."
+                )
+                continue
+
+            if tag in existing:
+                log.info(f"  already tagged '{tag}', nothing to do")
+                skipped += 1
+                continue
+
+            if dry_run:
+                log.info(f"  [dry run] would apply '{tag}'")
+                continue
+
+            response = misp.tag(event, tag)
+            if isinstance(response, dict) and response.get("errors"):
+                problems.append(f"event {event.id}: failed to apply {tag}")
+                log.error(f"  FAILED to apply '{tag}': {response['errors']}")
+                continue
+
+            log.info(f"  applied '{tag}'")
+            applied += 1
+
+    log.info(
+        f"Tagging complete. {applied} tag(s) applied, "
+        f"{skipped} already present, {len(problems)} problem(s)."
+    )
+
+    if problems:
+        for p in problems:
+            log.error(f"  problem: {p}")
+        sys.exit(1)
 
 
 if __name__ == "__main__":
+    dry_run = "--dry-run" in sys.argv
+    if dry_run:
+        log.info("DRY RUN: no tags will be written")
     misp = connect_misp()
-    tag_recent_events(misp)
+    tag_mapped_events(misp, dry_run=dry_run)
